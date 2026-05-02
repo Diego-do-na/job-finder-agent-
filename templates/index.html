@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobAgent — Cloud Security Jobs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:             #0a0a0a;
+            --bg-card:        #111111;
+            --bg-elevated:    #1a1a1a;
+            --border:         #222222;
+            --border-hover:   #333333;
+            --accent:         #6366f1;
+            --accent-hover:   #4f46e5;
+            --accent-glow:    rgba(99, 102, 241, 0.14);
+            --text-primary:   #f0f0f0;
+            --text-secondary: #888888;
+            --text-muted:     #555555;
+            --green:          #22c55e;
+            --blue:           #60a5fa;
+            --yellow:         #f59e0b;
+            --red:            #ef4444;
+        }
+
+        html { font-size: 16px; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle, #1b1b1b 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── LAYOUT ── */
+        .app {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+        }
+
+        /* ── HEADER ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 1.75rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+            animation: fadeDown 0.4s ease both;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-mark {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-text {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .powered-badge {
+            font-size: 0.63rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* ── SECTION LABEL ── */
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        /* ── QUICK SEARCHES ── */
+        .quick-searches {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 1.75rem;
+            min-height: 30px;
+        }
+
+        .quick-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 5px 13px;
+            border-radius: 20px;
+            font-size: 0.765rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.1s;
+            opacity: 0;
+            animation: fadeUp 0.3s ease forwards;
+        }
+
+        .quick-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .quick-btn:active { transform: translateY(0); }
+
+        /* ── SEARCH ROW ── */
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0 14px;
+            height: 44px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            outline: none;
+        }
+
+        .search-input::placeholder { color: var(--text-muted); }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .country-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            height: 44px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.15s;
+            appearance: none;
+            padding: 0 32px 0 12px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23555' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+            min-width: 128px;
+        }
+
+        .country-select:focus { border-color: var(--accent); }
+
+        .search-btn {
+            height: 44px;
+            padding: 0 20px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.15s, box-shadow 0.15s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .search-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            box-shadow: 0 0 22px rgba(99, 102, 241, 0.38);
+        }
+
+        .search-btn:disabled {
+            background: #1c1c1c;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ── DIVIDER ── */
+        .divider { height: 1px; background: var(--border); margin-bottom: 1.25rem; }
+
+        /* ── COUNTER ── */
+        .counter-wrapper { display: none; margin-bottom: 1rem; }
+
+        .counter {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.01em;
+        }
+
+        .counter strong { color: var(--text-secondary); font-weight: 500; }
+
+        /* ── SKELETON ── */
+        .skeleton-container { display: none; }
+
+        @keyframes shimmer {
+            0%   { background-position: -700px 0; }
+            100% { background-position:  700px 0; }
+        }
+
+        .skel {
+            background: linear-gradient(90deg, #161616 25%, #1f1f1f 50%, #161616 75%);
+            background-size: 1400px 100%;
+            animation: shimmer 1.9s infinite linear;
+            border-radius: 4px;
+        }
+
+        .skel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .skel-badges { display: flex; gap: 6px; margin-bottom: 14px; }
+        .skel-badge  { height: 20px; border-radius: 4px; }
+        .skel-badge.w1 { width: 38px; }
+        .skel-badge.w2 { width: 72px; }
+        .skel-title   { height: 20px; width: 62%; margin-bottom: 10px; }
+        .skel-company { height: 14px; width: 44%; margin-bottom: 18px; }
+        .skel-text    { height: 13px; width: 100%; margin-bottom: 8px; }
+        .skel-text.short { width: 72%; margin-bottom: 22px; }
+        .skel-footer  { display: flex; align-items: center; gap: 12px; }
+        .skel-bar     { height: 3px; flex: 1; border-radius: 2px; }
+        .skel-link    { height: 14px; width: 74px; border-radius: 4px; flex-shrink: 0; }
+
+        /* ── RESULT CARDS ── */
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .oferta-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: border-left-color 0.2s, box-shadow 0.2s, transform 0.15s;
+            opacity: 0;
+            animation: cardIn 0.35s ease forwards;
+        }
+
+        .oferta-card:hover {
+            border-left-color: var(--accent);
+            box-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .card-rank-ghost {
+            position: absolute;
+            top: -6px;
+            right: 14px;
+            font-size: 88px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            color: #fff;
+            opacity: 0.035;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .card-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.67rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-rank {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badge-top {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(34, 197, 94, 0.22);
+        }
+
+        .badge-known {
+            background: rgba(96, 165, 250, 0.1);
+            color: var(--blue);
+            border: 1px solid rgba(96, 165, 250, 0.22);
+        }
+
+        .card-titulo {
+            font-size: 0.975rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            letter-spacing: -0.01em;
+        }
+
+        .card-meta {
+            font-size: 0.81rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .card-salario {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 2px;
+        }
+
+        .card-encaja {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.018);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .encaja-icon { flex-shrink: 0; font-size: 0.82rem; margin-top: 2px; }
+
+        .encaja-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .score-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .score-bar-bg {
+            flex: 1;
+            height: 3px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        @keyframes fillBar {
+            from { width: 0; }
+            to   { width: var(--target-width, 0%); }
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            width: 0;
+            background: var(--bar-color, var(--accent));
+            border-radius: 2px;
+            animation: fillBar 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .score-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            min-width: 34px;
+        }
+
+        .ver-oferta {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--accent);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.15s;
+            flex-shrink: 0;
+        }
+
+        .ver-oferta:hover { color: #a5b4fc; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.35;
+        }
+
+        .empty-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+            max-width: 300px;
+        }
+
+        /* ── SPINNER ── */
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .spinner {
+            width: 13px;
+            height: 13px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.55s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* ── KEYFRAMES ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+
+        <header>
+            <div class="logo">
+                <div class="logo-mark">⚡</div>
+                <span class="logo-text">JobAgent</span>
+            </div>
+            <span class="powered-badge">Powered by Gemini · Adzuna</span>
+        </header>
+
+        <div class="section-label">Búsquedas rápidas</div>
+        <div class="quick-searches" id="quick-searches"></div>
+
+        <div class="search-row">
+            <input
+                type="text"
+                id="keywords"
+                class="search-input"
+                placeholder="cloud security intern..."
+                autocomplete="off"
+                spellcheck="false"
+            >
+            <select id="pais" class="country-select">
+                <option value="mx">🇲🇽 México</option>
+                <option value="us">🇺🇸 EE. UU.</option>
+                <option value="gb">🇬🇧 UK</option>
+                <option value="de">🇩🇪 Alemania</option>
+                <option value="ca">🇨🇦 Canadá</option>
+            </select>
+            <button id="search-btn" class="search-btn" onclick="buscar()">
+                Buscar →
+            </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="counter-wrapper" id="counter-wrapper">
+            <p class="counter" id="counter"></p>
+        </div>
+
+        <div class="skeleton-container" id="skeleton"></div>
+
+        <div id="resultados"></div>
+
+        <div class="empty-state" id="empty-state">
+            <div class="empty-icon">🔎</div>
+            <div class="empty-title">Sin resultados relevantes</div>
+            <div class="empty-text">No encontramos ofertas que encajen con tu perfil. Prueba con otros términos o cambia el país.</div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ── Rotating placeholder ── */
+        const PLACEHOLDERS = [
+            "cloud security intern...",
+            "devops guadalajara...",
+            "AWS engineer...",
+            "cybersecurity GDL...",
+            "cloud infrastructure remote..."
+        ];
+        let phIdx = 0;
+        const kwInput = document.getElementById("keywords");
+        setInterval(() => {
+            if (document.activeElement !== kwInput) {
+                phIdx = (phIdx + 1) % PLACEHOLDERS.length;
+                kwInput.placeholder = PLACEHOLDERS[phIdx];
+            }
+        }, 2600);
+
+        kwInput.addEventListener("keydown", e => { if (e.key === "Enter") buscar(); });
+
+        /* ── Skeleton cards ── */
+        (() => {
+            const tpl = `
+            <div class="skel-card">
+                <div class="skel-badges">
+                    <div class="skel skel-badge w1"></div>
+                    <div class="skel skel-badge w2"></div>
+                </div>
+                <div class="skel skel-title"></div>
+                <div class="skel skel-company"></div>
+                <div class="skel skel-text"></div>
+                <div class="skel skel-text short"></div>
+                <div class="skel-footer">
+                    <div class="skel skel-bar"></div>
+                    <div class="skel skel-link"></div>
+                </div>
+            </div>`;
+            document.getElementById("skeleton").innerHTML = tpl + tpl + tpl;
+        })();
+
+        /* ── Quick searches ── */
+        async function cargarBusquedasRapidas() {
+            try {
+                const res  = await fetch("/busquedas-rapidas");
+                const data = await res.json();
+                document.getElementById("quick-searches").innerHTML = data.map((b, i) => {
+                    const kw = b.keywords.replace(/'/g, "\\'");
+                    return `<button class="quick-btn" style="animation-delay:${i * 0.07}s"
+                        onclick="ejecutarRapida('${kw}','${b.pais}')">${b.label}</button>`;
+                }).join("");
+            } catch (_) { /* servidor no disponible */ }
+        }
+
+        function ejecutarRapida(keywords, pais) {
+            kwInput.value = keywords;
+            document.getElementById("pais").value = pais;
+            buscar();
+        }
+
+        cargarBusquedasRapidas();
+
+        /* ── Main search ── */
+        async function buscar() {
+            const keywords = kwInput.value.trim();
+            const pais     = document.getElementById("pais").value;
+            if (!keywords) { kwInput.focus(); return; }
+
+            const btn            = document.getElementById("search-btn");
+            const skeleton       = document.getElementById("skeleton");
+            const resultados     = document.getElementById("resultados");
+            const emptyState     = document.getElementById("empty-state");
+            const counterWrapper = document.getElementById("counter-wrapper");
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Analizando...';
+            skeleton.style.display  = "block";
+            resultados.innerHTML    = "";
+            emptyState.style.display = "none";
+            counterWrapper.style.display = "none";
+
+            try {
+                const res  = await fetch("/buscar", {
+                    method:  "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body:    JSON.stringify({ keywords, pais })
+                });
+                const data = await res.json();
+
+                skeleton.style.display = "none";
+
+                const ofertas = parsearOfertas(data.analisis);
+
+                counterWrapper.style.display = "block";
+                const fuentesStr = Object.entries(data.por_fuente || {})
+                    .map(([src, n]) => `${src} (${n})`)
+                    .join(" · ");
+                document.getElementById("counter").innerHTML =
+                    `<strong>${data.total_encontradas}</strong> ofertas analizadas`
+                    + (fuentesStr ? ` · ${fuentesStr}` : "")
+                    + ` · Top <strong>${ofertas.length}</strong> para tu perfil`;
+
+                if (ofertas.length > 0) {
+                    resultados.innerHTML = ofertas.map(renderCard).join("");
+                } else {
+                    emptyState.style.display = "flex";
+                }
+
+            } catch (_) {
+                skeleton.style.display = "none";
+                counterWrapper.style.display = "block";
+                document.getElementById("counter").innerHTML =
+                    '<span style="color:var(--red)">Error al conectar. Intenta de nuevo.</span>';
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = "Buscar →";
+        }
+
+        /* ── Render a single card ── */
+        function renderCard(o, i) {
+            const score      = parseFloat(o.puntuacion) || 0;
+            const isTopPick  = score >= 8;
+            const esConocida = /^s[ií]/i.test(o.empresaConocida);
+            const barColor   = score >= 8 ? "var(--green)" : score >= 6 ? "var(--yellow)" : "var(--red)";
+            const barWidth   = Math.min((score / 10) * 100, 100).toFixed(1) + "%";
+            const delay      = (0.04 + i * 0.09).toFixed(2) + "s";
+            const salarioHTML = (o.salario && o.salario !== "No especificado" && o.salario.trim())
+                ? `<div class="card-salario">${esc(o.salario)}</div>` : "";
+
+            return `
+            <div class="oferta-card" style="animation-delay:${delay}">
+                <div class="card-rank-ghost">${esc(o.rank)}</div>
+                <div class="card-badges">
+                    <span class="badge badge-rank">#${esc(o.rank)}</span>
+                    ${isTopPick  ? '<span class="badge badge-top">⭐ TOP PICK</span>' : ""}
+                    ${esConocida ? '<span class="badge badge-known">✓ Empresa conocida</span>' : ""}
+                </div>
+                <div class="card-titulo">${esc(o.titulo)}</div>
+                <div class="card-meta">${esc(o.empresa)} · ${esc(o.ubicacion)}</div>
+                ${salarioHTML}
+                <div class="card-encaja">
+                    <span class="encaja-icon">🎯</span>
+                    <span class="encaja-text">${esc(o.porQue)}</span>
+                </div>
+                <div class="card-footer">
+                    <div class="score-section">
+                        <div class="score-bar-bg">
+                            <div class="score-bar-fill"
+                                style="--target-width:${barWidth};--bar-color:${barColor};animation-delay:${delay}">
+                            </div>
+                        </div>
+                        <span class="score-label" style="color:${barColor}">${esc(o.puntuacion)}/10</span>
+                    </div>
+                    <a class="ver-oferta" href="${esc(o.url)}" target="_blank" rel="noopener">Ver oferta →</a>
+                </div>
+            </div>`;
+        }
+
+        /* ── Parse Gemini response ── */
+        function parsearOfertas(texto) {
+            return texto.split("---")
+                .filter(b => b.trim().length > 10)
+                .map(bloque => {
+                    const get = campo => {
+                        const m = bloque.match(new RegExp(campo + ":\\s*(.+)"));
+                        return m ? m[1].trim() : "";
+                    };
+                    return {
+                        rank:           get("RANK"),
+                        titulo:         get("TÍTULO"),
+                        empresa:        get("EMPRESA"),
+                        ubicacion:      get("UBICACIÓN"),
+                        salario:        get("SALARIO"),
+                        porQue:         get("POR QUÉ ENCAJA"),
+                        empresaConocida: get("EMPRESA CONOCIDA"),
+                        puntuacion:     get("PUNTUACIÓN"),
+                        url:            get("URL")
+                    };
+                })
+                .filter(o => o.titulo);
+        }
+
+        /* ── HTML escape ── */
+        function esc(s) {
+            if (!s) return "";
+            return String(s)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
